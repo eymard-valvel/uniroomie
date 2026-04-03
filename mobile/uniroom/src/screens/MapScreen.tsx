@@ -5,7 +5,7 @@ const MapScreen = () => {
         <View style={styles.container}>
             <View style={styles.search_bar}>
                 <Text>
-                    HOLLA
+                    SOY EL MAPA SOY EL MAPA
                 </Text>
             </View>
             <Image source={require("../default_images/mapa.jpg")} style={styles.map}/>
@@ -22,7 +22,8 @@ const styles = StyleSheet.create({
         borderRadius: 35
     },
     container: {
-        alignItems: "center"
+        alignItems: "center",
+        backgroundColor: "#AAAEB3"
     },
     search_bar: {
         resizeMode: "contain",
