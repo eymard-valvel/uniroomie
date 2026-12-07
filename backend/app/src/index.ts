@@ -45,5 +45,3 @@ if (!process.env.BUN_TEST) {
   app.listen({ port, hostname: '0.0.0.0' });
   logger.info(`🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`);
 }
-
-export default app;
