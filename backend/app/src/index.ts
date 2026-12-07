@@ -38,7 +38,9 @@ export const app = new Elysia()
   .use(inmueblesRoutes) // <-- agregar
   .get("/", () => "Hello Elysia");
 
-const port = parseInt(process.env.PORT || "3000");
+// En producción usamos API_PORT para el puerto interno de Elysia.
+// El puerto público lo maneja Caddy (GATEWAY_PORT / PORT de Render).
+const port = parseInt(process.env.API_PORT || process.env.PORT || "3000");
 if (!process.env.BUN_TEST) {
   app.listen({ port, hostname: '0.0.0.0' });
   logger.info(`🦊 Elysia is running at ${app.server?.hostname}:${app.server?.port}`);

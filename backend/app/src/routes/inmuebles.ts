@@ -1,8 +1,8 @@
 import { Elysia, t } from "elysia";
 import { db } from "../db";
 import { jwt } from "@elysiajs/jwt";
-import { existsSync, mkdirSync } from "node:fs";
 import { esPrecioValido, sanitizarTexto, sanitizarNombreArchivo } from "../utils/validation";
+import { saveUpload } from "../utils/storage";
 
 console.log("[Inmuebles] Cargando rutas de inmuebles...");
 
@@ -400,8 +400,6 @@ export const inmueblesRoutes = new Elysia({ prefix: "/inmuebles" })
 
         // Procesar imágenes y videos
         const mediaPaths: string[] = [];
-        const housesDir = "./uploads/houses";
-        if (!existsSync(housesDir)) mkdirSync(housesDir, { recursive: true });
 
         const files = imagenes ? (Array.isArray(imagenes) ? imagenes : [imagenes]) : [];
         const allowedExtensions = new Set(["jpg", "jpeg", "png", "webp", "mp4", "mov"]);
@@ -414,9 +412,9 @@ export const inmueblesRoutes = new Elysia({ prefix: "/inmuebles" })
               return { error: `Formato de archivo no permitido (.${extension})`, field: "medios" };
             }
             const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${extension}`;
-            console.log(`[Inmuebles] Escribiendo archivo (${file.type}):`, fileName);
-            await Bun.write(`${housesDir}/${fileName}`, file);
-            mediaPaths.push(`/public/houses/${fileName}`);
+            console.log(`[Inmuebles] Subiendo archivo (${file.type}):`, fileName);
+            const url = await saveUpload(file, "houses", fileName);
+            mediaPaths.push(url);
           }
         }
 
@@ -556,16 +554,14 @@ export const inmueblesRoutes = new Elysia({ prefix: "/inmuebles" })
         // Manejo de nuevas imágenes y videos
         if (imagenes !== undefined) {
           const mediaPaths: string[] = [];
-          const housesDir = "./uploads/houses";
-          if (!existsSync(housesDir)) mkdirSync(housesDir, { recursive: true });
 
           const files = Array.isArray(imagenes) ? imagenes : [imagenes];
           for (const file of files) {
             if (file instanceof File) {
               const extension = file.name.split(".").pop() || "file";
               const fileName = `${Date.now()}-${Math.random().toString(36).substring(7)}.${extension}`;
-              await Bun.write(`${housesDir}/${fileName}`, file);
-              mediaPaths.push(`/public/houses/${fileName}`);
+              const url = await saveUpload(file, "houses", fileName);
+              mediaPaths.push(url);
             }
           }
 

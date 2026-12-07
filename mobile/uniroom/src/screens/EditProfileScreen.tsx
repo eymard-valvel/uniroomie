@@ -39,7 +39,10 @@ export default function EditProfileScreen({ navigation, route }: any) {
         userToEdit?.genero === 'FEMENINO' ? 'woman' : 
         userToEdit?.genero ? 'non-binary' : null
     );
-    const [picture, setPicture] = useState(userToEdit?.foto ? `${API_BASE_URL}${userToEdit.foto}` : "");
+    const initialFoto = userToEdit?.foto
+        ? (userToEdit.foto.startsWith("http") ? userToEdit.foto : `${API_BASE_URL}${userToEdit.foto}`)
+        : "";
+    const [picture, setPicture] = useState(initialFoto);
     const [errorMessage, setErrorMessage] = useState('');
     const [fieldErrors, setFieldErrors] = useState<ProfileFieldErrors>({});
     const [modalVisible, setModalVisible] = useState(false);
@@ -176,7 +179,7 @@ export default function EditProfileScreen({ navigation, route }: any) {
             formData.append('password', password);
         }
 
-        if (picture && !picture.startsWith(API_BASE_URL)) {
+        if (picture && !picture.startsWith("http")) {
             if (Platform.OS === 'web') {
                 const response = await fetch(picture);
                 const blob = await response.blob();

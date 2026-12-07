@@ -153,7 +153,7 @@ export default function ProfileScreen({ navigation, route }: any) {
     if (!userData) return null;
 
     const imagenPerfil = userData.foto 
-        ? { uri: `${API_BASE_URL}${userData.foto}` } 
+        ? { uri: userData.foto.startsWith("http") ? userData.foto : `${API_BASE_URL}${userData.foto}` } 
         : require("../default_images/profile_photo.jpg");
 
     console.log("USER DATA RECIBIDO DE LA API:", JSON.stringify(userData, null, 2));

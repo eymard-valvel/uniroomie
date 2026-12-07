@@ -2,8 +2,8 @@ import { Elysia, t } from "elysia";
 import { db } from "../db";
 import { jwt } from "@elysiajs/jwt";
 import { randomInt } from "node:crypto";
-import { existsSync, mkdirSync } from "node:fs";
 import { sendOTPEmail, sendForgotPasswordEmail } from "../lib/email";
+import { saveUpload } from "../utils/storage";
 import {
   validarEmail,
   validarNombreCompleto,
@@ -94,15 +94,9 @@ export const authRoutes = new Elysia({ prefix: "/auth" })
 
       let fotoPath: string | null = null;
       if (body.foto) {
-        if (!existsSync("./uploads")) {
-          mkdirSync("./uploads", { recursive: true });
-        }
         const safeName = sanitizarNombreArchivo(body.foto.name);
         const fileName = `${Date.now()}-${safeName}`;
-        const destination = `./uploads/${fileName}`;
-
-        await Bun.write(destination, body.foto);
-        fotoPath = `/public/${fileName}`;
+        fotoPath = await saveUpload(body.foto, "", fileName);
       }
 
       const password_hash = await Bun.password.hash(body.password, {

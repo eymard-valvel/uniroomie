@@ -1,0 +1,15 @@
+# Gateway interno del contenedor.
+# Caddy escucha en el ÚNICO puerto público ($GATEWAY_PORT, que en Render es $PORT)
+# y reparte el tráfico hacia la API (:3000) y el WebSocket (:3001).
+:{$GATEWAY_PORT} {
+	request_body {
+		max_size 50MB
+	}
+
+	# Socket.IO -> servidor WebSocket interno
+	@socketio path /socket.io/*
+	reverse_proxy @socketio 127.0.0.1:3001
+
+	# REST + estáticos (/public/*) -> Elysia
+	reverse_proxy 127.0.0.1:3000
+}

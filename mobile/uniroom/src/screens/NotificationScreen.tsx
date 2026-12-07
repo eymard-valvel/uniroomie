@@ -662,7 +662,9 @@ export default function NotificationScreen() {
       item.tipo === 'calificar_estudiante' ? item.relacionado_a : null;
 
     const rating = idEstudiante ? ratingEstudianteMap[idEstudiante] || 0 : 0;
-    const fotoUrl = item.remitenteFoto ? `${BACKEND_URL}${item.remitenteFoto}` : null;
+    const fotoUrl = item.remitenteFoto
+      ? (item.remitenteFoto.startsWith("http") ? item.remitenteFoto : `${BACKEND_URL}${item.remitenteFoto}`)
+      : null;
 
     return (
       <Swipeable renderLeftActions={() => renderLeftActions(item.id)} friction={2} rightThreshold={40}>
@@ -763,7 +765,7 @@ export default function NotificationScreen() {
                 <View style={styles.infoRemitente}>
                   {notificacionSeleccionada.remitenteFoto ? (
                     <Image 
-                      source={{ uri: `${BACKEND_URL}${notificacionSeleccionada.remitenteFoto}` }} 
+                      source={{ uri: notificacionSeleccionada.remitenteFoto.startsWith("http") ? notificacionSeleccionada.remitenteFoto : `${BACKEND_URL}${notificacionSeleccionada.remitenteFoto}` }} 
                       style={styles.avatarCircular} 
                     />
                   ) : (

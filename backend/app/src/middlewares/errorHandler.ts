@@ -2,7 +2,11 @@ import { Elysia } from "elysia";
 import { logger } from "./logger";
 
 export const errorHandler = new Elysia().onError(({ code, error, set }) => {
-  logger.error(`[Error] ${code}: ${error.message}`, error);
+  const mensaje =
+    error && typeof error === "object" && "message" in error
+      ? (error as { message?: unknown }).message
+      : String(error);
+  logger.error(`[Error] ${code}: ${mensaje}`, error);
   
   if (code === "NOT_FOUND") {
     set.status = 404;

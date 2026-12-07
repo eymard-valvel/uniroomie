@@ -2,8 +2,8 @@ import { Elysia, t } from "elysia";
 import { db } from "../db";
 import { jwt } from "@elysiajs/jwt";
 import { randomInt } from "node:crypto";
-import { existsSync, mkdirSync } from "node:fs";
 import { sendOTPEmail } from "../lib/email";
+import { saveUpload } from "../utils/storage";
 import { emitToUser } from "../ws-server";
 import {
   validarEmail,
@@ -203,11 +203,8 @@ export const usersRoutes = new Elysia({ prefix: "/users" })
       }
 
       const fileName = `${Date.now()}-${id}${body.foto.name.match(/\.[a-zA-Z]+$/)?.[0] || ".jpg"}`;
-      const destination = `./uploads/${fileName}`;
 
-      await Bun.write(destination, body.foto);
-
-      const fotoPath = `/public/${fileName}`;
+      const fotoPath = await saveUpload(body.foto, "", fileName);
 
       await db.usuario.update({
         where: { id_usuario: id },
@@ -247,12 +244,9 @@ export const usersRoutes = new Elysia({ prefix: "/users" })
 
       let fotoPath = existingUser.foto;
       if (body.foto) {
-        if (!existsSync("./uploads")) mkdirSync("./uploads", { recursive: true });
         const safeName = sanitizarNombreArchivo(body.foto.name);
         const fileName = `${Date.now()}-${safeName}`;
-        const destination = `./uploads/${fileName}`;
-        await Bun.write(destination, body.foto);
-        fotoPath = `/public/${fileName}`;
+        fotoPath = await saveUpload(body.foto, "", fileName);
       }
 
       const updateData: any = {
